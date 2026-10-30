@@ -25,3 +25,4 @@
 - Never add AI-attribution strings to commits or PRs: no `Co-Authored-By: Claude/Codex/...`, no "Generated with ..." footers.
 - Commit only when asked, or when the active workflow/skill requires commits.
 - For PR titles, use the same format as commits, for PR descriptions write short Why and What sections with bulletpoints.
+- A PR description has only those two sections. No Verified, Testing, Checklist or summary-of-checks section: CI shows the checks.

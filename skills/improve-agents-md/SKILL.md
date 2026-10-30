@@ -146,3 +146,9 @@ Audit, then present the findings and proposed edits as a short report
 - Emphasis (**IMPORTANT**, "X, NOT Y") sparingly — it works because it's rare.
 - Conflicting rules across files are picked arbitrarily by agents — dedupe.
 - Keep global instructions out of project `AGENTS.md` files. Do not duplicate shared rules locally.
+- Code comments never cite `AGENTS.md` sections or Gotcha numbers ("see Gotcha 7"): the
+  numbering moves, and the reader of the code has no AGENTS.md open. The comment states the
+  fact itself in one line, or links the file that owns the rule. During an audit, grep the code
+  for `Gotcha` / `AGENTS.md` and rewrite each hit.
+- Project docs and code comments use the same writing rule as the agent docs: short sentences,
+  one idea each, plain words. State that rule once in Core rules so new agents keep it.
