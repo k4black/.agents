@@ -3,9 +3,9 @@ name: validate-skills
 on:
   push:
     branches: [main]
-    paths: ['skills/**']
+    paths: ['skills/**', 'install.sh', 'tests/**']
   pull_request:
-    paths: ['skills/**']
+    paths: ['skills/**', 'install.sh', 'tests/**']
 
 jobs:
   validate:
@@ -17,3 +17,5 @@ jobs:
           node-version: 22
       - name: Validate every skill against the agentskills.io spec
         run: ./scripts/validate-skills.sh
+      - name: Check installer marketplace registration
+        run: python3 -m unittest discover -s tests

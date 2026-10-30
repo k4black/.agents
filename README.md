@@ -232,3 +232,9 @@ It replaced `design-doc-render`.
 (`simple-english`) and [DotDebian/asd-ste100-skill](https://github.com/DotDebian/asd-ste100-skill)
 (both MIT) into one file. ASD-STE100 is a trade mark of ASD. The standard is free at
 [asd-ste100.org](https://www.asd-ste100.org).
+
+### Installer regression check
+
+Run `python3 -m unittest discover -s tests`. The marketplace check uses a mock Claude CLI.
+The installer registers `claude-plugins-official` before it installs plugins from that marketplace.
+Superpowers is excluded from the installer.

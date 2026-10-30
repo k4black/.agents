@@ -86,6 +86,7 @@ JSON
       echo "  added marketplace $name"
     fi
   }
+  add_marketplace "claude-plugins-official" "anthropics/claude-plugins-official"
   add_marketplace "litestar" "litestar-org/litestar-skills"
   add_marketplace "elastic-agent-skills" "elastic/agent-skills"
   # ralph (disabled):
@@ -104,7 +105,6 @@ JSON
   echo "claude plugins"
   installed="$(claude plugin list 2>/dev/null || true)"
   for plugin in \
-    superpowers@claude-plugins-official \
     code-simplifier@claude-plugins-official \
     claude-md-management@claude-plugins-official \
     feature-dev@claude-plugins-official \
