@@ -79,6 +79,12 @@ Tool configuration is never manually-edited: Claude Code marketplaces/plugins go
 `claude plugin` CLI, and the Dart/Flutter MCP server through `claude mcp add` /
 `codex mcp add` — so a fresh machine gets the full setup in one run.
 
+### Commit and PR attribution
+
+`GLOBAL-AGENTS.md` prohibits AI attribution in commits and PRs for all four agents.
+The installer sets Claude's `attribution` to `{"commit":"","pr":"","sessionUrl":false}` in `~/.claude/settings.json`.
+See the [Claude settings reference](https://code.claude.com/docs/en/settings-reference#attribution).
+
 ### FreeCAD MCP
 
 `install.sh` registers the [freecad-mcp](https://github.com/neka-nat/freecad-mcp) server (`uvx freecad-mcp`) in Claude Code and Codex. It does this only when `/Applications/FreeCAD.app` and `uvx` exist. The FreeCAD side is manual, once per machine:

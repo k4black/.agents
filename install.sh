@@ -221,6 +221,7 @@ if command -v claude >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
   tmp="$(mktemp)"
   # append missing rules; defaultMode=auto only when unset; wire PreToolUse hook
   jq --slurpfile rules "$REPO/permissions/claude-allow.json" --arg hookCmd "$REPO/permissions/check_destructive.sh" '
+    .attribution = {commit: "", pr: "", sessionUrl: false} |
     .permissions.allow = ((.permissions.allow // []) + ($rules[0] - (.permissions.allow // []))) |
     .permissions.defaultMode //= "auto" |
     .hooks.PreToolUse = ([
