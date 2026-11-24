@@ -12,8 +12,8 @@ system dotfiles (which stays a pure shell/system config repo in `.dotfiles`).
 Re-run it after you install a new agent CLI. `link-skills.sh` creates three root symlinks to `skills/`.
 Add a new `skills/<name>/SKILL.md` without another installer run. Each agent discovers the skill through the existing links.
 
-It installs no binaries: the homelab MacBook playbook does. It exits 1 when `claude`, `codex`,
-`opencode`, `pi`, `jq` or `dart` is missing.
+The [Homelab MacBook playbook](https://github.com/k4black/homelab) installs the binaries. Setup exits 1 when `claude`, `codex`,
+`opencode`, `pi`, `jq`, `dart`, or `crit` is missing.
 
 ## What it wires
 
@@ -84,6 +84,23 @@ Tool configuration is never manually-edited: Claude Code marketplaces/plugins go
 `GLOBAL-AGENTS.md` prohibits AI attribution in commits and PRs for all four agents.
 The installer sets Claude's `attribution` to `{"commit":"","pr":"","sessionUrl":false}` in `~/.claude/settings.json`.
 See the [Claude settings reference](https://code.claude.com/docs/en/settings-reference#attribution).
+
+### Crit
+
+Homelab installs the Homebrew `crit` formula. `install.sh` installs `crit@crit` in Claude Code.
+It runs `crit install codex-plugin`, `crit install opencode`, and `crit install pi` from your home directory.
+Run `brew list --versions crit` and `crit check` to verify the setup.
+
+- `crit-local-review` collects private feedback on a local diff, range, PR, or stack. The agent can resolve threads that need no further action from you.
+- `crit-pr-review` opens a story for one PR, a stack, or selected PRs in a stack. It reads the GitHub discussion first.
+- Both skills add findings only when you ask for a review. You can name a reviewer CLI and model or ask it to add findings to an existing story.
+- In PR review, accept or reject findings in Crit, or add your own comments. Submit the pending reviews in GitHub.
+- Codex writes the shared skills first. OpenCode skips those copies and installs its own commands and plugin. `crit check` can report outdated shared skills because integrations expect different contents. Run each installer without `--force`.
+- If Crit reports an OpenCode SDK mismatch after an upgrade, set `@opencode/plugin` in `~/.config/opencode/package.json` to the installed OpenCode version. Run `install.sh` again.
+- Claude Code sets `CRIT_PLAN_REVIEW=off`. In Codex, leave the Crit **Stop** hook disabled in `/hooks` for manual plan reviews.
+- In Crit, choose **Dark** mode and **GitHub Dark Default** under **Settings → Display**. Crit stores the choice in your browser profile.
+
+See [Crit integrations](https://github.com/tomasz-tomczyk/crit/blob/main/integrations/README.md) and [Crit story mode](https://crit.md/modes/story).
 
 ### FreeCAD MCP
 
@@ -164,6 +181,8 @@ install.sh         the idempotent bootstrap
 | `babysit-pr` | Drive a PR to merge-ready: fix CI, resolve bot review threads (slop-free), draft human review replies |
 | `cleanup-git` | Reclaim disk space by finding and safely removing merged git worktrees, merged branches, and scratch dirs without `--force` |
 | `code-review` | Two-axis diff review — Standards (repo docs + Fowler smell baseline + simplify/dedup) and Spec (vs the design doc/issue) — in parallel sub-agents |
+| `crit-local-review` | Review agent work in Crit and collect private feedback for the implementation agent |
+| `crit-pr-review` | Review a GitHub PR or stack in Crit and create pending GitHub reviews for selected findings |
 | `critique-loop` | Cross-model adversarial review (Codex/OpenCode/Pi navigator), single-pass critique on plans or code diffs |
 | `design-doc` | Research → grill → write `docs/design/yyyy-MM-dd-<slug>.md` feature design doc, renders an interactive HTML view via `html-artifact` |
 | `diagnosing-bugs` | Feedback-loop-first diagnosis for hard bugs: build a tight red-capable loop before any hypothesis |

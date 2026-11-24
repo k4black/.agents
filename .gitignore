@@ -220,5 +220,10 @@ __marimo__/
 # ralph-orchestrator working files
 .ralph/
 
+# Crit installs these skills through the shared skill root.
+/skills/crit/
+/skills/crit-cli/
+/skills/crit-story/
+
 # macOS
 .DS_Store

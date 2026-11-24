@@ -45,7 +45,7 @@ link() {
 # --- 0. preflight: k4black/homelab installs every CLI; this script only wires them
 
 missing=()
-for cmd in claude codex opencode pi jq dart; do
+for cmd in claude codex opencode pi jq dart crit; do
   command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -79,7 +79,7 @@ JSON
   marketplaces="$(claude plugin marketplace list 2>/dev/null || true)"
   add_marketplace() {
     local name="$1" source="$2"
-    if grep -q "$name" <<<"$marketplaces"; then
+    if grep -Eq "(^|[[:space:]])${name}([[:space:]]|$)" <<<"$marketplaces"; then
       echo "  marketplace $name ok"
     else
       claude plugin marketplace add "$source"
@@ -89,6 +89,7 @@ JSON
   add_marketplace "claude-plugins-official" "anthropics/claude-plugins-official"
   add_marketplace "litestar" "litestar-org/litestar-skills"
   add_marketplace "elastic-agent-skills" "elastic/agent-skills"
+  add_marketplace "crit" "tomasz-tomczyk/crit"
   # ralph (disabled):
   # if ralph_supported; then
   #   add_marketplace "ralph-orchestrator" "mikeyobrien/ralph-orchestrator"
@@ -113,6 +114,7 @@ JSON
     elastic-elasticsearch@elastic-agent-skills \
     elastic-kibana@elastic-agent-skills \
     elastic-observability@elastic-agent-skills \
+    crit@crit \
   ; do
     # `claude plugin list` prints full plugin@marketplace ids — match exactly
     if grep -qF "$plugin" <<<"$installed"; then
@@ -222,6 +224,7 @@ if command -v claude >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
   # append missing rules; defaultMode=auto only when unset; wire PreToolUse hook
   jq --slurpfile rules "$REPO/permissions/claude-allow.json" --arg hookCmd "$REPO/permissions/check_destructive.sh" '
     .attribution = {commit: "", pr: "", sessionUrl: false} |
+    .env.CRIT_PLAN_REVIEW = "off" |
     .permissions.allow = ((.permissions.allow // []) + ($rules[0] - (.permissions.allow // []))) |
     .permissions.defaultMode //= "auto" |
     .hooks.PreToolUse = ([
@@ -367,5 +370,13 @@ if command -v pi >/dev/null 2>&1; then
 else
   echo "pi CLI not installed — skipping pi package setup (install pi-coding-agent via brew, then re-run)"
 fi
+
+# Install Codex first so its loose skills win the shared paths. OpenCode has its own commands.
+(
+  cd "$HOME"
+  crit install codex-plugin
+  crit install pi
+  crit install opencode
+)
 
 echo "done — all detected harnesses are wired."

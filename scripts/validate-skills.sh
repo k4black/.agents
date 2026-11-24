@@ -10,6 +10,8 @@ trap 'rm -rf "$tmp"' EXIT
 
 fail=0
 for skill in skills/*/; do
+  # The installer adds ignored third-party skills with their own metadata.
+  git check-ignore -q -- "$skill" && continue
   name=$(basename "$skill")
   cp -R "$skill" "$tmp/$name"
   sed -i.bak -E '/^(argument-hint|disable-model-invocation):/d' "$tmp/$name/SKILL.md"
