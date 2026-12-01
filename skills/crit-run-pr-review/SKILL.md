@@ -1,12 +1,12 @@
 ---
-name: crit-pr-review
+name: crit-run-pr-review
 description: Help the user review a GitHub PR or stack in Crit. Show a story and draft findings, then create pending GitHub reviews for findings the user accepts.
 argument-hint: "[PR number or URL | stack OWNER/REPO#NUMBER] [review focus]"
 ---
 
 # Review a GitHub PR in Crit
 
-Use short bullets and `ste100` for comments and replies.
+Use short bullets. Use `ste100` Simplified Technical English for story and comments.
 
 1. Read `crit-story` and `crit-cli`. Resolve the named PR, stack, or part of a stack. Use the current branch's PR when the target is clear. Verify the stack order from GitHub or linked branches. Count the first PRs from the stack base. Record each selected PR's URL and head commit.
 2. Fetch each selected PR's conversation comments, review summaries, and inline review threads. Use paginated GitHub reads. Read this context before the review and give it to any requested reviewer.

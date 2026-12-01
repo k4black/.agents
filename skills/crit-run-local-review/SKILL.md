@@ -1,5 +1,5 @@
 ---
-name: crit-local-review
+name: crit-run-local-review
 description: Open a private Crit review of agent work that the implementation agent can fix. Use for a local diff, branch, PR, or stack when the user asks for Crit or accepts an offer.
 argument-hint: "[PR number or URL | stack OWNER/REPO#NUMBER | base..head] [review focus]"
 ---
@@ -11,7 +11,7 @@ argument-hint: "[PR number or URL | stack OWNER/REPO#NUMBER | base..head] [revie
 3. Add agent findings only when the user explicitly asks for a review. A request for a story alone produces a story without agent comments. Follow **Optional reviewer** below.
 4. Run `crit` with the review target to open a diff. For an open review, attach with `crit --session <id> --no-open`. Give the user the review link. Keep this turn open until the command returns. If the shell yields a job ID, wait or poll that same job. The command returns the result when the user clicks **Finish Review**.
 5. Keep feedback in Crit. When the user asks for fixes, address open threads in the original checkout or PR branch.
-6. Write comments and replies as short bullets. Apply `ste100` for Simplified Technical English. Reply with what you changed or checked.
+6. Write comments and replies as short bullets. Use `ste100` Simplified Technical English for story and comments. Reply with what you changed or checked.
 7. Add `--resolve` to the reply for a completed fix, an answered question, or a thread that needs no action. Leave the thread open when work remains or the user needs to respond.
 
 ## Optional reviewer

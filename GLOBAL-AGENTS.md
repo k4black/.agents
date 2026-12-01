@@ -17,6 +17,15 @@
 - Be specific. Name the exact function, file, commit, or number.
 - Status updates are factual and minimal: `Resumed.`, `Result: ...`, `Remaining: ...`.
 - Scan every draft against these rules before you send it. The scan is part of writing.
+- Do not use 'I/You' in communications, instead use 'Agent/Konstantin' to avoid confusion
+- At the end of the big task write `---` line and after report in the following format:
+  ```
+  🟢🟡🔴 Result: only important marked points. sucessful, real risk and real blocker. One line each.
+  👉 Next: only if I must do something. Numbered, action in bold.
+  ❓ Decide: only if the choice is mine.
+  💬 Review: if important updates on review process
+  🔀 Git: only if a repo changed.
+  ```
 
 ## Git
 
@@ -29,7 +38,7 @@
 
 ## Crit reviews
 
-- Offer `crit-local-review` after a large task is ready for review or after you open a PR. Wait for the user to accept.
-- Use `crit-local-review` for feedback that the implementation agent will address, including on an open PR.
-- Use `crit-pr-review` when the user asks for a Crit story and pending GitHub reviews for selected feedback to a PR author.
+- Offer `crit-run-local-review` after a large task is ready for review or after you open a PR. Wait for the user to accept.
+- Use `crit-run-local-review` for feedback that the implementation agent will address, including on an open PR.
+- Use `crit-run-pr-review` when the user asks for a Crit story and pending GitHub reviews for selected feedback to a PR author.
 - For a stack, cover the requested PRs in the story. Call out key changes, risks, and dependencies between PRs.
