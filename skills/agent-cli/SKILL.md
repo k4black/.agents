@@ -36,7 +36,7 @@ codex exec -s read-only -m gpt-6-astra -c model_reasoning_effort=high \
 | Sandbox | `-s read-only` for review. `workspace-write` to edit. `danger-full-access` never from a script |
 | Approvals | `read-only` needs none. For writes, `--approve-for-me` or `-c approval_policy=never` |
 | Output | `-o <file>` writes the final message. `--json` streams JSONL events to stdout. `--color never` |
-| Session | `--ephemeral` saves nothing. `codex exec resume --last` continues |
+| Session | `--ephemeral` saves nothing. Omit `--ephemeral` to persist; capture `thread.started.thread_id` via `--json` (or `session id:` in stdout) and continue with `codex exec resume <id>` or `--last` |
 | Working dir | `-C <dir>`. `--worktree` runs in a fresh managed worktree. `--skip-git-repo-check` outside git |
 | Structured | `--output-schema <json-schema-file>` |
 | Image | `-i <file>` |

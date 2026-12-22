@@ -1,8 +1,7 @@
 ---
 name: improve-agents-md
-description: Create, review, or maintain a project's AGENTS.md. Keep instructions current, prune stale or derivable content, fix misfiled sections, and decide which areas require nested files.
+description: Create, audit, or maintain a project's AGENTS.md or CLAUDE.md. Use when the user asks to update, clean up, compress, or review AGENTS.md/CLAUDE.md, prune stale instructions, or organize nested agent docs.
 argument-hint: "Project or sub-project path (default: repo root)"
-disable-model-invocation: true
 ---
 
 # AGENTS.md Maintenance
@@ -43,7 +42,7 @@ repo/
 ## Where things live          ← LIST (path: one-line purpose), never prose
                                 paragraphs; point to per-area READMEs and mark
                                 areas that carry their own AGENTS.md
-## Terminology                ← domain glossary; only if non-obvious terms exist
+## Terminology                ← canonical project terms only: `**Term**: 1-sentence def. _Avoid_: synonyms`
 ## Commands                   ← copy-paste-ready; wrong-vs-right variants
 ## Core rules                 ← numbered, few, non-overlapping; including 
                                 root agent docs rule to update AGENTS.md
@@ -116,7 +115,7 @@ Audit, then present the findings and proposed edits as a short report
    tech versions, dead files, never-completed TODOs.
 2. **Smells** — name them (below); don't force a finding into the nearest label.
 3. **Misfiled content** — fix is *move*, not delete: design-doc paragraphs grown
-   inside "Where things live" bullets → a per-area README or `docs/design/`,
+   inside "Where things live" bullets → a per-area README or `.context/`,
    leaving a one-line row; terminology buried in Gotchas → Terminology;
    multi-hundred-word incident writeups → compress to symptom → cause → fix.
 4. **Restructure** — reorder to the canonical skeleton; collapse prose directory

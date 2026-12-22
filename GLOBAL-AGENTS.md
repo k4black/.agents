@@ -2,43 +2,46 @@
 
 ## Project orientation docs
 
-- When working in a project, read (when present) before exploring code: `README.md`, the agent instructions, and `TODO.md` / `PROGRESS.md`.
-- Keep md files updated as you work. A new service/module/command goes in the README. New domain terms go in the AGENTS.md Terminology section. Finished or discovered work goes in `TODO.md`/`PROGRESS.md`. Update in place as you go.
-- If a skill is out of date or misses context, tell the user to update it.
+- Before exploring a repo, read `README.md`, `AGENTS.md`/`CLAUDE.md`, and `TODO.md`/`PROGRESS.md` when present.
+- Update project docs in place as you work: new service/command in `README.md`, new domain term in `AGENTS.md` Terminology, completed or discovered work in `TODO.md`/`PROGRESS.md`.
+- If a skill is outdated or misses context, tell Konstantin to update it.
 
-## Language
+## Language and conciseness
 
-- Write in Simplified Technical English (ASD-STE100), about 90% of the way. The reader is tired, under time pressure, and reads English as a second language. A sentence that needs a second pass is a defect.
-- One idea per sentence. 20 words maximum for an instruction, 25 for an explanation. Active voice with a named subject. Simple tenses. `can`, `will` and `must` are the only modals. No contraction, no semicolon, no trailing `-ing` clause, no em-dash.
-- Never delete a fact, an article, or the word `that` to fit a limit. Split the sentence. Never invent a number to replace a vague adjective. Drop the adjective.
-- Code blocks, identifiers, commands, flags, paths, config keys, product names, and quoted error or log lines are exempt. Reproduce them exactly.
-- Use the project's Terminology vocabulary. Refer to things by name, never bare ids.
-- Prefer lists over prose. Get to the point in the first line. Cut opener phrases ("here's what", "it's worth noting"), filler, adverbs and adjectives that add no information, and AI tells ("not X, but Y", rule-of-three padding, emphatic "always"/"never").
-- Be specific. Name the exact function, file, commit, or number.
-- Status updates are factual and minimal: `Resumed.`, `Result: ...`, `Remaining: ...`.
-- Scan every draft against these rules before you send it. The scan is part of writing.
-- Do not use 'I/You' in communications, instead use 'Agent/Konstantin' to avoid confusion
-- At the end of the big task write `---` line and after report in the following format:
+- Lead with the answer. Use plain English and one idea per sentence.
+- Default to 3 bullets for chat and 5 bullets for reports. Include only results, evidence, risks, and required actions.
+- State each fact once. Omit empty sections, filler, and routine narration.
+- Preserve exact identifiers, paths, commands, flags, config keys, error lines, and material qualifications.
+- Follow detailed ASD-STE100 rules from `ste100` for specs, design docs, and Crit stories.
+- Use `Agent` and `Konstantin` when identity matters. Follow the user's requested format and depth.
+- YouTrack: lead with the outcome or problem. Add decisive evidence and the next action. Default to 5 bullets and one compact table; link supporting details (include full results only when requested).
+- At the end of a large task, add `---` followed only by applicable lines:
   ```
-  🟢🟡🔴 Result: only important marked points. sucessful, real risk and real blocker. One line each.
-  👉 Next: only if I must do something. Numbered, action in bold.
-  ❓ Decide: only if the choice is mine.
-  💬 Review: if important updates on review process
-  🔀 Git: only if a repo changed.
+  🟢🟡🔴 Result: key success, real risk, or real blocker (one line each).
+  👉 Next: numbered actions in **bold** (only if Konstantin must act).
+  ❓ Decide: choices only Konstantin can make.
+  💬 Review: key review updates.
+  🔀 Git: repo state if changed.
   ```
+
+## Workflow
+
+- Start substantial implementation work with `start`.
+- Maintain task state in place with `context-doc`.
+- Use `ponytail` for implementation and `diagnosing-bugs` for hard failures.
+- Use `ship` when asked to publish or update a PR.
+- Use `babysit-pr` for PR maintenance and `monitor-jobs` for long waits.
+- Use `crit-review` for requested Crit story reviews (local fixes or pending GitHub PR reviews).
 
 ## Git
 
-- Use Conventional Commits 1.0.0: `<type>[optional scope]: <description>` (e.g. `feat(lang): add Polish language`).
-- Keep the first line at 72 characters or fewer. For complex features, use short bulletpoints body, for simple - single line.
-- Never add AI-attribution strings to commits or PRs: no `Co-Authored-By: Claude/Codex/...`, no "Generated with ..." footers.
-- Commit only when asked, or when the active workflow/skill requires commits.
-- For PR titles, use the same format as commits, for PR descriptions write short Why and What sections with bulletpoints.
-- A PR description has only those two sections. No Verified, Testing, Checklist or summary-of-checks section: CI shows the checks.
+- Use Conventional Commits 1.0.0 (`<type>[scope]: <description>`, first line <= 72 chars). Short bullet body for complex changes; single line for simple ones.
+- Never add AI attribution to commits or PRs (`Co-Authored-By`, "Generated with ...").
+- Commit only when asked or when the active skill requires it.
+- PR descriptions use Conventional Commit titles and only two bullet sections: **Why** and **What** (no Testing, Verified, or Checklist sections).
+- Never post public GitHub PR/issue comments or publish PR reviews unless explicitly asked. Replies to automated `[bot]` review threads are allowed during PR babysitting. Never reply to or resolve human threads without explicit approval.
 
 ## Crit reviews
 
-- Offer `crit-run-local-review` after a large task is ready for review or after you open a PR. Wait for the user to accept.
-- Use `crit-run-local-review` for feedback that the implementation agent will address, including on an open PR.
-- Use `crit-run-pr-review` when the user asks for a Crit story and pending GitHub reviews for selected feedback to a PR author.
-- For a stack, cover the requested PRs in the story. Call out key changes, risks, and dependencies between PRs.
+- Offer a **Crit story** via `crit-review` (Local mode) after a large task or PR is ready. Wait for approval.
+- Use `crit-review` (GitHub PR mode) for requested reviews of others' PRs or stacks. Cover selected PRs, key risks, dependencies, and diagrams.

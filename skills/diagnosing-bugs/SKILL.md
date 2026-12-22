@@ -1,6 +1,6 @@
 ---
 name: diagnosing-bugs
-description: Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
+description: Diagnose a reproducible failure, unexplained regression, or performance problem.
 license: MIT
 ---
 
@@ -8,7 +8,7 @@ license: MIT
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-When exploring the codebase, read the agent instructions (`AGENTS.md`/`CLAUDE.md`, incl. the Terminology section) to get a clear mental model of the relevant modules, and check `docs/design/` decision docs in the area you're touching.
+When exploring the codebase, read the agent instructions (`AGENTS.md`/`CLAUDE.md`, incl. the Terminology section) to get a clear mental model of the relevant modules, and check `.context/` notes in the main checkout for prior decisions in the area you're touching.
 
 ## Redact
 
@@ -16,11 +16,9 @@ This skill has you show commands, outputs and captured artifacts. **Redact every
 
 If the redacted output is not enough to diagnose the bug, say so and ask the user.
 
-## Phase 1 — Build a feedback loop
+## Phase 1 — Build a feedback loop (or ground in recorded evidence)
 
-**This is the skill.** Everything else is mechanical. If you have a **tight** pass/fail signal for the bug — one that goes red on _this_ bug — you will find the cause; bisection, hypothesis-testing, and instrumentation all just consume it. If you don't have one, no amount of staring at code will save you.
-
-Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give up.**
+Establish a tight reproducible pass/fail signal — or, for expensive cluster/GPU failures where re-running is costly, reliable recorded evidence (logs, traces, trajectories). Test the most likely cause first, and verify the fix against the original symptom.
 
 ### Ways to construct one — try them in roughly this order
 

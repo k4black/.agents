@@ -17,7 +17,7 @@ until the route is clear.
 **Plan, don't do.** Each ticket resolves a decision; the map is done when
 nothing is left to decide before someone builds the thing. The pull to just do
 the work is the signal you've reached the edge of the map — hand off (usually
-to `design-doc` or straight to implementation). Produce decisions, not
+to `context-doc` (`## Design`) or straight to implementation). Produce decisions, not
 deliverables.
 
 **Refer by name.** In everything the human reads, refer to maps and tickets by
@@ -84,8 +84,7 @@ themselves; an agent that answers its own questions has broken HITL) or
   directory. Resolved by a `research` sub-agent.
 - **prototype** (HITL) — raise the fidelity of the discussion with a cheap
   concrete artifact via the `prototype` skill; link it as an asset.
-- **grilling** (HITL) — conversation, the default. Use the `grill-me` and
-  `domain-modeling` skills.
+- **grilling** (HITL) — conversation, the default. Use `grill-me` (and keep `AGENTS.md` Terminology updated).
 - **task** (HITL or AFK) — manual work that blocks a decision (provision
   access, move data, sign up for a service). Earns its place by unblocking a
   decision. Record what was done and the resulting facts.
@@ -97,7 +96,7 @@ A ticket is **unblocked** when everything blocking it is closed; the
 
 Invoked with a loose idea:
 
-1. **Name the destination** — a `grill-me` (+ `domain-modeling`) session pins
+1. **Name the destination** — a `grill-me` session pins
    what this map is finding its way to. The destination fixes the scope.
 2. **Map the frontier** — grill again, **breadth-first**: fan out across the
    space, surfacing open decisions and first takeable steps. **No fog
@@ -118,7 +117,7 @@ Invoked with a map (a ticket is optional — without one, you pick):
 1. Load the map, not every ticket body.
 2. Take the named ticket, or the first frontier ticket. Claim it first.
 3. Resolve it — zoom into related tickets on demand; use the skills the map's
-   Notes name. In doubt: `grill-me` + `domain-modeling`.
+   Notes name. In doubt: `grill-me`.
 4. Record: post the answer on the ticket, close it, add one gist line to
    Decisions-so-far.
 5. Update the map: create newly-surfaced tickets (create, then wire);

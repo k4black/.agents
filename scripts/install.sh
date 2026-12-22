@@ -246,6 +246,7 @@ if command -v pi >/dev/null 2>&1; then
 fi
 
 # --- 7. Crit integrations -----------------------------------------------------
-# Install Codex first so its shared skills land cleanly before Pi and OpenCode wire theirs.
-(cd "$HOME" && crit install codex-plugin && crit install pi && crit install opencode)
+# Install Codex first so shared skills land in ~/.agents/skills (Pi reads them there,
+# avoiding duplicate copies in ~/.pi/agent/skills). OpenCode installs its own commands.
+(cd "$HOME" && crit install codex-plugin && crit install opencode)
 echo "done — all detected harnesses are wired."

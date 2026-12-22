@@ -45,9 +45,9 @@ Then write a three-line design plan before code: 4 to 6 named colours, the type 
 
 ## 4. Report
 
-The reader reads it once. The first screen carries the answer.
+Put the conclusion and decisive comparison on the first screen. Give each section one question. Collapse supporting detail behind `<details>` so the page stays scannable and concise.
 
-Spine: frame (title plus one sentence on why now), TL;DR (the verdict or finding), context, substance (one question per section), visuals where the content holds a relationship or magnitude, surprises (what a reader assumes wrongly), what is next, sources (file, commit, URL, thread, enough to verify alone).
+Use clean visuals — illustrative examples, charts, diagrams, and percentage charts — wherever they make a comparison, distribution, or flow easier to read than prose. Never bloat the report with filler text.
 
 - Separate observation, interpretation, recommendation, and uncertainty. A recommendation never wears the visual weight of a measured fact.
 - A comparison keeps like-for-like attributes aligned so the eye compares without memory.
@@ -97,14 +97,10 @@ Every visual reads in one look:
 
 [diagram.md](diagram.md) has the grammar table, renderer choice, sizing numbers, and chart rules.
 
-## 8. Quiz
+## 8. Write, verify, hand over
 
-Add an interactive quiz when the artifact teaches: explainer, report, plan, design doc, walkthrough, research synthesis. Skip it for a diagram, dashboard, tool, mockup, wireframe. The user's "no quiz" wins. Contract in [quiz.md](quiz.md).
+Write to `<slug>.html` in the project. Do not commit unless asked.
 
-## 9. Write, verify, hand over
+Verify: open the file at wide and narrow widths, exercise controls, check console, run the glance gate on every visual, and check for clipping, overlap, contrast, sideways scroll, or invented numbers. If browser tooling is unavailable, name what did not run.
 
-Write to `docs/<slug>.html` in the project. Do not commit unless asked.
-
-Verify: open the file at a wide and a narrow width, exercise every control, read the console, run the glance gate on every visual, check for clipped text, overlap, weak contrast, dead controls, sideways scroll, placeholder copy, invented numbers. Inspect the computed foreground and background on every tinted surface. If browser tooling is unavailable, name the checks that did not run. Never report an unverified page as verified.
-
-Open it when the platform allows (`open`, `xdg-open`, `start`). Report the absolute path as a `file://` URL, the archetype, and the two or three visual decisions you made.
+Open it when the platform allows (`open`, `xdg-open`, `start`). Return only the `file://` link and verification status.

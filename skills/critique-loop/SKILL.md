@@ -1,167 +1,46 @@
 ---
 name: critique-loop
 description: >-
-  Cross-model adversarial review with Codex, OpenCode, or Pi CLI. Runs a single-round critique on
-  a plan, an implementation diff, or an existing PR diff, returning text output directly without
-  writing artifact files. Two flows: full flow (plan -> 1-pass review -> approve -> implement ->
-  1-pass review -> done) and review-only flow (existing diff -> 1-pass review -> fix -> done).
+  Cross-model adversarial and ponytail review with Codex, Pi CLI, or OpenCode. Use when the user
+  asks another CLI or model to review a plan, diff, PR, or Crit feedback, or to resume a reviewer
+  session.
 license: MIT
 compatibility: >-
-  Requires one authenticated agent CLI: Codex (`codex`), OpenCode (`opencode`), or Pi (`pi`).
+  Requires one authenticated agent CLI: Codex (`codex`), Pi (`pi`), or OpenCode (`opencode`).
   Run from inside a git repository on a feature branch.
 allowed-tools: Bash(codex exec *) Bash(opencode run *) Bash(pi *) Bash(git add *) Bash(git commit *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git rev-parse *) Bash(git branch --show-current)
-argument-hint: "Task to drive, or empty to review the current diff"
+argument-hint: "Task, PR/diff range, or reviewer session ID to resume"
 ---
 
-Cross-model critique loop: Driver leads planning and implementation; an independent harness and model (the **navigator**) provides a single-pass adversarial review.
+# Cross-Model Critique Loop
 
-Two flows:
-- **Full flow** — Plan -> Navigator reviews plan (1 pass) -> Address asks -> User approves -> Implement -> Navigator reviews diff (1 pass) -> Fix actionable asks -> Done.
-- **Review-only flow** — Navigator reviews an existing diff (1 pass) -> Fix actionable asks -> Done.
+Driver leads planning and implementation. An independent CLI and model (**navigator**) reviews plans, diffs, or PRs in read-only mode.
 
-All reviews return directly as standard text in stdout. No `.critique-loop/` scratchpads or artifact files are written to disk.
+## Rules
 
-## Harness invocation
+- Invoke the navigator via `agent-cli`: non-interactive, read-only sandbox, stdin from `/dev/null`, different model from the driver.
+- **Inspection vs fixes:** For inspection or review requests, report findings and stop. Apply changes only when the requested task includes fixes.
+- **Resumable reviewer sessions:** Omit `--ephemeral` / `--no-session` when running a multi-pass review. Capture Codex's session ID (`thread.started.thread_id` via `--json` or stdout header) and resume with `codex exec resume <id>`. Store the session ID in chat and in the main checkout's `.context/` note. For Pi read-only calls (`--tools read,grep,find,ls`), pass the diff directly since Bash is excluded.
+- **Ponytail check by default:** Probe for bugs, regressions, edge cases, boundary values next to limits, missing tests, and unnecessary complexity / over-engineering / dead code.
+- **Never post public GitHub PR comments or reviews** from navigator output unless explicitly asked. Return findings in chat or add them to a private Crit session when requested.
+- Do not write `.critique-loop/` scratchpad files.
 
-Run the navigator with the `agent-cli` skill: non-interactive entry point, read-only sandbox, stdin from `/dev/null`. The navigator must run a different model than the driver.
+## Flows
 
----
+### 1. Plan review
 
-## Phase 1: Draft the plan
+1. Draft a minimal plan (Task, Context, numbered Approach with `file:line`, Verification commands, Open questions).
+2. Send the plan to the navigator (new or resumed session). Require: 1-sentence assessment, numbered asks with `file:line`, final line `VERDICT: APPROVE | CHANGES_REQUESTED | BLOCK`.
+3. Triage asks: resolve clear technical gaps directly; surface product/architecture trade-offs to the user (`grill-me` for non-obvious choices). Stop on `BLOCK` or missing verdict. Wait for user approval before coding.
 
-**Step 1 — Understand task & context:**
-Explore relevant codebase files and constraints. Keep plan minimal and actionable.
+### 2. Diff / PR review
 
-**Step 2 — Draft the plan text:**
-Structure the plan:
-- **Task**: 1-2 sentence goal.
-- **Context**: Existing patterns and constraints.
-- **Approach**: Numbered concrete implementation steps with `path/to/file:line` targets.
-- **Verification**: Exact test/lint commands to run.
-- **Open questions**: Unresolved business logic or tradeoffs.
+1. Commit intended changes before a pre-PR review so `HEAD` matches the exact diff under review. Compute range (`PLAN_SHA..HEAD`, `<base>...HEAD`, or `git diff HEAD` for WIP) and pass the diff to the navigator (resuming the active reviewer session when present).
+2. Require numbered asks with `file:line` and final line `VERDICT: APPROVE | CHANGES_REQUESTED | BLOCK`.
+3. Report findings. If the task includes fixes, apply clear bugs and low-risk `ponytail` cuts, re-run affected tests/lint, and stop on `BLOCK` or unresolved trade-offs.
 
----
+### 3. Follow-up after Crit review
 
-## Phase 2: Navigator reviews the plan (1 pass)
-
-**Step 3 — Run navigator review:**
-Pass the plan in the prompt to the selected harness:
-
-```
-You are the navigator in an adversarial pair-programming session. The driver wrote a plan.
-
-Plan:
-<PLAN_TEXT>
-
-Probe for:
-- Missing edge cases and error paths
-- Risky assumptions or unstated dependencies
-- Scope mismatch with the task
-- Simpler alternatives
-- Verification steps that do not prove correctness
-
-Output format:
-1. One-sentence overall assessment.
-2. Numbered asks: problem, rationale, proposed solution, file:line citations.
-3. Final line: exactly `VERDICT: APPROVE`, `VERDICT: CHANGES_REQUESTED`, or `VERDICT: BLOCK`.
-
-Do not edit files. Review only.
-```
-
-**Step 4 — Triage asks:**
-- **Resolve directly**: edge cases, clearer steps, missing unit tests, simpler code-level alternatives.
-- **Surface to user**: product decisions, ambiguous requirements, scope changes, architectural tradeoffs.
-- If `VERDICT: BLOCK`: summarize the blocker to the user and wait for direction.
-
-**Step 5 — User approval gate:**
-Present to the user:
-- Summary of the updated plan and key decisions.
-- Addressed navigator feedback.
-- Open questions (if any).
-- Ask user for approval before implementing.
-
----
-
-## Phase 3: Implement the plan
-
-**Step 6 — Record baseline SHA:**
-```bash
-PLAN_SHA=$(git rev-parse HEAD)
-```
-
-**Step 7 — Implement:**
-- Implement the approved plan.
-- Keep diff minimal and follow repo conventions.
-- Commit changes using Conventional Commits.
-- Run tests and lint to ensure everything passes.
-
----
-
-## Phase 4: Navigator reviews the diff (1 pass)
-
-**Step 8 — Run code review:**
-Get diff with `git diff ${PLAN_SHA}..HEAD` and invoke the selected harness:
-
-```
-The plan is implemented. Review the git diff.
-
-Diff:
-<GIT_DIFF_OUTPUT>
-
-Probe for:
-- Logic bugs, regressions, missed edge cases
-- Inadequate test coverage
-- Scope creep or leftover temporary code
-- Over-engineering or unnecessary complexity
-
-Output format:
-1. One-sentence overall assessment.
-2. Numbered asks with file:line references.
-3. Final line: exactly `VERDICT: APPROVE`, `VERDICT: CHANGES_REQUESTED`, or `VERDICT: BLOCK`.
-
-Do not edit files. Review only.
-```
-
-**Step 9 — Address findings:**
-- Fix valid bugs and missing tests immediately.
-- Re-run test and lint suites.
-- If an ask requires user product/architecture direction, summarize it.
-
-**Step 10 — Final report:**
-Present a concise summary to the user:
-- Baseline SHA and final HEAD SHA.
-- Applied review fixes.
-- Test verification status.
-
----
-
-## Review-only flow
-
-For an existing diff without a prior plan:
-
-1. **Identify diff range:**
-```bash
-DEFAULT=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
-DEFAULT=${DEFAULT:-$(git branch -l main master --format='%(refname:short)' | head -1)}
-BASE=$(git merge-base HEAD "origin/$DEFAULT" 2>/dev/null || git merge-base HEAD "$DEFAULT")
-REVIEW_RANGE="${BASE}..HEAD"
-DIFF_CONTENT=$(git diff ${REVIEW_RANGE})
-```
-
-2. **Run single review pass:**
-Invoke the chosen harness (Codex, OpenCode, or Pi):
-```
-Review the diff in range ${REVIEW_RANGE}.
-
-Diff:
-<DIFF_CONTENT>
-
-Probe for bugs, regressions, missed edge cases, missing tests, and unnecessary complexity.
-Output numbered asks with file:line references, ending with `VERDICT: APPROVE | CHANGES_REQUESTED | BLOCK`.
-Do not edit files.
-```
-
-3. **Address actionable findings:**
-- Fix clear bugs and add missing tests.
-- Re-run test suite.
-- Present summary of findings and applied fixes to the user.
+When the user finishes a Crit review and asks to resume the reviewer:
+1. Pull open Crit threads (`crit-cli`) and pass them with the updated diff to `codex exec resume <id>`.
+2. Report findings, and when fixes are requested, apply them, reply/resolve in Crit, and report the final SHA and test status.

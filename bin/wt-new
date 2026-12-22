@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Create or reuse a sibling git worktree named <repo>-YYYYMMDD-<title>.
+# Defaults to an isolated environment (editable .venv symlinks break worktree isolation).
+# Usage: wt-new <title> [branch] [base] [--share-venv]
+set -euo pipefail
+
+SHARE_VENV=0
+ARGS=()
+for arg in "$@"; do
+  case "$arg" in
+    --share-venv) SHARE_VENV=1 ;;
+    -h|--help)
+      printf 'Usage: wt-new <title> [branch] [base] [--share-venv]\n' >&2
+      exit 0
+      ;;
+    -*)
+      printf 'error: unknown flag: %s\n' "$arg" >&2
+      exit 1
+      ;;
+    *) ARGS+=("$arg") ;;
+  esac
+done
+
+if [ "${#ARGS[@]}" -lt 1 ] || [ "${#ARGS[@]}" -gt 3 ]; then
+  printf 'Usage: wt-new <title> [branch] [base] [--share-venv]\n' >&2
+  exit 1
+fi
+
+TITLE="$(printf '%s\n' "${ARGS[0]}" | tr '[:upper:] /_' '[:lower:]---' | sed -E 's/[^a-z0-9-]+//g; s/-+/-/g; s/^-+//; s/-+$//')"
+if [ -z "$TITLE" ]; then
+  printf 'error: title normalizes to empty string: %s\n' "${ARGS[0]}" >&2
+  exit 1
+fi
+
+BRANCH="${ARGS[1]:-k4black/$TITLE}"
+BASE="${ARGS[2]:-}"
+
+MAIN_ROOT="$(git worktree list --porcelain 2>/dev/null | awk '/^worktree / {print substr($0, 10); exit}')"
+if [ -z "$MAIN_ROOT" ]; then
+  printf 'error: not inside a git repository\n' >&2
+  exit 1
+fi
+
+if ! git -C "$MAIN_ROOT" check-ref-format --branch "$BRANCH" >/dev/null 2>&1; then
+  printf 'error: invalid branch name: %s\n' "$BRANCH" >&2
+  exit 1
+fi
+
+# Reuse existing worktree if this branch is already checked out
+EXISTING_WT="$(git -C "$MAIN_ROOT" worktree list --porcelain | awk -v br="refs/heads/$BRANCH" '
+  /^worktree / { wt = substr($0, 10) }
+  /^branch / { if (substr($0, 8) == br) { print wt; exit } }
+')"
+if [ -n "$EXISTING_WT" ]; then
+  printf 'Reusing existing worktree for %s\n' "$BRANCH" >&2
+  printf '%s\n' "$EXISTING_WT"
+  exit 0
+fi
+
+REPO_NAME="$(basename "$MAIN_ROOT")"
+PARENT_DIR="$(dirname "$MAIN_ROOT")"
+DATE_STAMP="$(date +%Y%m%d)"
+WT_PATH="$PARENT_DIR/${REPO_NAME}-${DATE_STAMP}-${TITLE}"
+
+if [ -e "$WT_PATH" ] || [ -L "$WT_PATH" ]; then
+  printf 'error: path already exists: %s\n' "$WT_PATH" >&2
+  exit 1
+fi
+
+# Fetch remote branch if requested explicitly and not yet present locally
+if [ "${#ARGS[@]}" -ge 2 ] && ! git -C "$MAIN_ROOT" show-ref --verify --quiet "refs/heads/$BRANCH"; then
+  git -C "$MAIN_ROOT" fetch --quiet origin "$BRANCH" 2>/dev/null || true
+fi
+
+if git -C "$MAIN_ROOT" show-ref --verify --quiet "refs/heads/$BRANCH"; then
+  git -C "$MAIN_ROOT" worktree add "$WT_PATH" "$BRANCH" >&2
+elif git -C "$MAIN_ROOT" show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
+  git -C "$MAIN_ROOT" worktree add --track -b "$BRANCH" "$WT_PATH" "origin/$BRANCH" >&2
+else
+  if [ -z "$BASE" ]; then
+    BASE="$(git -C "$MAIN_ROOT" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || true)"
+    if [ -z "$BASE" ]; then
+      for cand in origin/main origin/master main master HEAD; do
+        if git -C "$MAIN_ROOT" rev-parse --verify --quiet "$cand" >/dev/null 2>&1; then
+          BASE="$cand"
+          break
+        fi
+      done
+    fi
+  fi
+  git -C "$MAIN_ROOT" worktree add -b "$BRANCH" "$WT_PATH" "$BASE" >&2
+fi
+
+if [ "$SHARE_VENV" -eq 1 ] && [ -d "$MAIN_ROOT/.venv" ] && [ ! -e "$WT_PATH/.venv" ] && [ ! -L "$WT_PATH/.venv" ]; then
+  ln -s "$MAIN_ROOT/.venv" "$WT_PATH/.venv"
+  printf 'Symlinked .venv -> %s/.venv (opt-in --share-venv)\n' "$MAIN_ROOT" >&2
+fi
+
+printf '%s\n' "$WT_PATH"
