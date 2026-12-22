@@ -3,9 +3,9 @@ name: validate-skills
 on:
   push:
     branches: [main]
-    paths: ['skills/**', 'install.sh', 'tests/**']
+    paths: ['skills/**', 'scripts/**', 'bin/**', 'tests/**']
   pull_request:
-    paths: ['skills/**', 'install.sh', 'tests/**']
+    paths: ['skills/**', 'scripts/**', 'bin/**', 'tests/**']
 
 jobs:
   validate:

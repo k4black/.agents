@@ -9,7 +9,7 @@ REPO = Path(os.environ.get('AGENTS_REPO', Path(__file__).resolve().parents[1]))
 
 class MarketplaceTest(unittest.TestCase):
     def test_install_registers_official_marketplace_before_plugins(self):
-        source = (REPO / 'install.sh').read_text()
+        source = (REPO / 'scripts' / 'install.sh').read_text()
         self.assertNotIn('superpowers@claude-plugins-official', source)
         section = source.split('# --- 3.')[1].split('# --- 4.')[0]
         section = section[section.index('\n') + 1:]

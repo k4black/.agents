@@ -3,7 +3,7 @@
 # On first setup, merge local entries and back up entries that cannot be merged.
 set -euo pipefail
 
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skills"
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/skills"
 
 for dst in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.codex/skills"; do
   [ "$(readlink "$dst" || true)" = "$SRC" ] && continue
