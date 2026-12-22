@@ -211,7 +211,8 @@ if command -v pi >/dev/null 2>&1; then
     "npm:pi-subagents" \
     "npm:@juicesharp/rpiv-ask-user-question" \
     "npm:pi-youtrack" \
-    "npm:@maheidem/pi-slack"; do
+    "npm:@maheidem/pi-slack" \
+    "npm:@terencel/session-namer"; do
     grep -qF "$pkg" <<<"$installed" && echo "  $pkg ok" || { pi install "$pkg"; echo "  installed $pkg"; }
   done
 

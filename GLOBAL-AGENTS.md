@@ -33,6 +33,15 @@
 - Use `babysit-pr` for PR maintenance and `monitor-jobs` for long waits.
 - Use `crit-review` for requested Crit story reviews (local fixes or pending GitHub PR reviews).
 
+## Context and subagents
+
+- Treat the main context as an expensive, cached resource: every tool output stays and re-bills on every later turn.
+- Keep shell and file output tight: filter logs (`tail`, `rg -n`, `jq`), scope searches to paths, and read exact line ranges instead of whole large files.
+- Delegate broad exploration, web research, and log/trajectory mining to a subagent (cheaper/faster model when available) so intermediate search noise stays out of the main thread.
+- For multi-turn workstreams (e.g. a feature worker or cross-model reviewer), delegate to a persistent/resumable subagent or CLI session and resume it with follow-up feedback instead of bloating the main thread.
+- Never skimp on target code or verification: always read the exact lines you will edit and run real tests.
+- After a milestone or PR opens, update `.context/` and suggest starting a fresh session when the thread grows long.
+
 ## Git
 
 - Use Conventional Commits 1.0.0 (`<type>[scope]: <description>`, first line <= 72 chars). Short bullet body for complex changes; single line for simple ones.
