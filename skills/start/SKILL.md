@@ -16,5 +16,5 @@ Prepare a grounded, isolated workspace before editing code.
 4. **Create or reuse worktree:**
    - When the main checkout is on `main`/`master` or busy, run `wt-new <short-title> [branch] [base]` (creates `<repo>-YYYYMMDD-<short-title>` or reuses an existing checkout for that branch).
    - Keep a separate `.venv` by default (reusing `uv` cache) so editable installs stay isolated. Pass `--share-venv` only when the repo has no editable package install.
-5. **Sync context note:** Load `context-doc` and create/update `$MAIN_ROOT/.context/YYYYMMDD-...md`. For larger or risky features, suggest adding a `## Design` section (with `grill-me`) before coding; for small tasks, skip it.
-6. **Report state (<=5 bullets):** ticket/PR, branch + worktree path, context note path, key constraints, and first step (use `grill-me` if key decisions are open).
+5. **Sync context if needed:** Update an existing matching note. Create a note with `context-doc` only when work must resume across sessions, needs a handoff, or the user explicitly requests one. Skip new notes for small tasks completed in one session. For larger or risky features that need a note, suggest adding a `## Design` section (with `grill-me`) before coding.
+6. **Report state (<=5 bullets):** ticket/PR, branch + worktree path, context note path if present, key constraints, and first step (use `grill-me` if key decisions are open).

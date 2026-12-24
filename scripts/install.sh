@@ -161,6 +161,7 @@ if command -v claude >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
   tmp="$(mktemp)"
   jq --slurpfile rules "$REPO/permissions/claude-allow.json" --arg hookCmd "$REPO/permissions/check_destructive.sh" '
     .attribution = {commit: "", pr: "", sessionUrl: false} |
+    .awaySummaryEnabled = false |
     .env.CRIT_PLAN_REVIEW = "off" |
     .permissions.allow = ((.permissions.allow // []) + ($rules[0] - (.permissions.allow // []))) |
     .permissions.defaultMode //= "auto" |
@@ -198,6 +199,23 @@ if command -v codex >/dev/null 2>&1; then
   }
   set_toml_top approvals_reviewer auto_review
   grep -qE '^[[:space:]]*approval_policy[[:space:]]*=' "$CODEX_CFG" || set_toml_top approval_policy on-request
+
+  tmp="$(mktemp)"
+  awk '
+    /^[[:space:]]*\[/ {
+      in_tui = /^[[:space:]]*\[tui\][[:space:]]*(#.*)?$/
+      if (in_tui) {
+        print
+        print "auto_recap = false"
+        found_tui = 1
+        next
+      }
+    }
+    in_tui && /^[[:space:]]*auto_recap[[:space:]]*=/ { next }
+    { print }
+    END { if (!found_tui) print "\n[tui]\nauto_recap = false" }
+  ' "$CODEX_CFG" > "$tmp"
+  mv "$tmp" "$CODEX_CFG"
 fi
 
 # --- 6. Pi packages & extensions ----------------------------------------------

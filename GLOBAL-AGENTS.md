@@ -26,7 +26,7 @@
 ## Workflow
 
 - Start substantial implementation work with `start`.
-- Maintain task state in place with `context-doc`.
+- Use `context-doc` when work must resume across sessions or needs a handoff. Skip notes for small tasks completed in one session unless explicitly requested.
 - Use `ponytail` for implementation and `diagnosing-bugs` for hard failures.
 - Use `ship` when asked to publish or update a PR.
 - Use `babysit-pr` for PR maintenance and `monitor-jobs` for long waits.
@@ -39,7 +39,7 @@
 - Delegate broad exploration, web research, and log/trajectory mining to a subagent (cheaper/faster model when available) so noise stays out of the main thread.
 - For multi-turn workstreams (e.g. a feature worker or cross-model reviewer), prefer a persistent/resumable subagent or CLI session and resume it with follow-ups.
 - Never skimp on target code or verification: always read the exact lines you will edit and run real tests.
-- After a milestone or PR opens, update `.context/`.
+- After a milestone or PR opens, update an existing context note. Do not create one solely to record completion or a PR link.
 
 ## Git
 

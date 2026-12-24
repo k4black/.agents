@@ -40,12 +40,16 @@ The installer also configures:
 - **Crit** — review integrations for all four agents.
 - **MCP** — Dart and Flutter for Claude Code and Codex, plus FreeCAD when available.
 
+The installer disables automatic session recaps in both CLIs. It sets
+`tui.auto_recap = false` in `~/.codex/config.toml` and `awaySummaryEnabled: false`
+in `~/.claude/settings.json`. Codex `/recap` remains available on demand.
+
 ## Workflow
 
 | Stage | Skill | Result |
 |---|---|---|
 | Start | `start` | Project context and an isolated worktree |
-| Track | `context-doc` | One current note per task or experiment |
+| Track | `context-doc` | A current note for work across sessions or a handoff |
 | Implement | `ponytail` | The smallest complete change |
 | Verify | `code-review`, `critique-loop` | Findings against requirements and code quality |
 | Publish | `ship` | A checked branch and a PR |
@@ -88,6 +92,8 @@ Use `--share-venv` only when the environment has no editable installations.
 | `docs/plan/<slug>/` | Local plans and decision tickets |
 | `docs/<slug>.html` | HTML reports and prototypes |
 
+Create context notes for work that must resume across sessions, needs a handoff, or when explicitly requested.
+Skip new notes for small tasks completed in one session.
 Keep `.context/` in the main checkout so notes survive worktree removal.
 Update each note in place. Target 30 lines and compress it at 50.
 
@@ -100,7 +106,7 @@ Keep `skills/<name>/SKILL.md` flat on disk because Claude Code only discovers im
 | Skill | Purpose |
 |---|---|
 | `start` | Load project and ticket context. Create or reuse a worktree. |
-| `context-doc` | Maintain a concise task, experiment, or feature design note in `.context/`. |
+| `context-doc` | Maintain state for work across sessions or a handoff in `.context/`. |
 | `ship` | Check the branch, publish the PR, and offer a Crit story. |
 | `babysit-pr` | Fix CI failures, rebase conflicts, and address bot feedback. |
 | `monitor-jobs` | Monitor long jobs, CI, and bot reviews. |

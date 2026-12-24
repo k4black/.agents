@@ -1,13 +1,15 @@
 ---
 name: context-doc
 description: >-
-  Create or update a concise living context and design note in `.context/` for a ticket, PR,
-  feature design, or experiment track. Use when tracking state, links, decisions, metrics, or
-  writing a pre-implementation design section.
+  Create or update a concise living context and design note in `.context/` when work must
+  resume across sessions, needs a handoff, or the user explicitly requests a note.
+  Skip small tasks completed in one session.
 license: MIT
 ---
 
 # `.context/` Living Note & Design
+
+Create a note only when work must resume across sessions, needs a handoff, or the user explicitly requests one. Skip small tasks completed in one session, such as a setting change or a simple fix. A ticket, PR, test run, or completed task alone does not justify a note. Update an existing matching note when its state changes.
 
 Keep one file per track under the **main checkout's** `.context/` directory (`git worktree list --porcelain | awk '/^worktree / {print substr($0, 10); exit}'`) so deleting a worktree never deletes the note. Do not create separate `docs/design/` files — put design decisions in a `## Design` section of the same `.context/` note.
 
