@@ -34,9 +34,10 @@
 
 ## Context and subagents
 
-- Treat the your main context as an expensive, cached resource: every tool output stays and re-bills on every later turn.
+- Treat the main context as an expensive, cached resource: every tool output stays and re-bills on every later turn.
 - Keep shell and file output tight: filter logs (`tail`, `rg -n`, `jq`), scope searches to paths, and read exact line ranges instead of whole large files.
-- Delegate broad exploration, web research, and log/trajectory mining to a subagent (cheaper/faster model when available) so noise stays out of the main thread.
+- Delegate only when context isolation outweighs overhead, such as broad research or log mining. Handle small tasks directly; request concise findings from subagents.
+- Explicitly select a smaller subagent model by default: Astra -> Sol; Opus -> Sonnet. Use a larger model only when needed or explicitly required.
 - For multi-turn workstreams (e.g. a feature worker or cross-model reviewer), prefer a persistent/resumable subagent or CLI session and resume it with follow-ups.
 - Never skimp on target code or verification: always read the exact lines you will edit and run real tests.
 - After a milestone or PR opens, update an existing context note. Do not create one solely to record completion or a PR link.
